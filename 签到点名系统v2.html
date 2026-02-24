@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂签到点名系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+            <header>
+                <h1>🏫 课堂签到点名系统</h1>
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="teacher">教师端</button>
+                    <button class="tab-btn" data-tab="student">学生端</button>
+                </div>
+                <button id="exportBtn" class="nav-btn btn btn-success">📤 导出数据</button>
+            </header>
+
+        <!-- 教师端 -->
+        <div id="teacher" class="tab-content active">
+            <!-- 创建课堂 -->
+            <section class="create-class">
+                <h2>📝 创建课堂</h2>
+                <form id="classForm">
+                    <div class="form-group">
+                        <label for="courseName">课程名:</label>
+                        <input type="text" id="courseName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="className">班级:</label>
+                        <input type="text" id="className" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signDuration">签到时长(分钟):</label>
+                        <input type="number" id="signDuration" min="1" value="10" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">创建课堂</button>
+                </form>
+            </section>
+
+            <!-- 导入学生名单 -->
+            <section class="import-students">
+                <h2>👥 导入学生名单</h2>
+                <div class="import-options">
+                    <button id="manualAddBtn" class="btn btn-secondary">手动添加</button>
+                    <label for="fileImport" class="btn btn-secondary">
+                        📂 Excel/CSV导入
+                        <input type="file" id="fileImport" accept=".xlsx,.csv" hidden>
+                    </label>
+                    <button id="clearStudentsBtn" class="btn btn-danger">删除名单</button>
+                    <button id="testSignBtn" class="btn btn-warning">测试签到</button>
+                </div>
+                <div id="manualAddForm" class="hidden">
+                    <div class="form-group">
+                        <label for="studentName">姓名:</label>
+                        <input type="text" id="studentName">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentId">学号:</label>
+                        <input type="text" id="studentId">
+                    </div>
+                    <button id="addStudentBtn" class="btn btn-primary">添加学生</button>
+                </div>
+                <div id="studentList" class="student-list"></div>
+            </section>
+
+            <!-- 签到统计 -->
+            <section class="attendance-stats">
+                <h2>📊 签到统计</h2>
+                <div class="stats-info">
+                    <button class="stat-btn" id="totalBtn">总人数: <span id="totalStudents">0</span></button>
+                    <button class="stat-btn" id="attendedBtn">已签到: <span id="attendedStudents">0</span></button>
+                    <button class="stat-btn" id="absentBtn">未签到: <span id="absentStudents">0</span></button>
+                    <button class="stat-btn btn btn-warning" id="toggleAttendanceBtn">切换签到状态</button>
+                </div>
+                <div id="attendanceList" class="attendance-list"></div>
+            </section>
+
+            <!-- 趣味点名 -->
+            <section class="fun-calling">
+                <h2>🎉 趣味点名</h2>
+                <div class="calling-options">
+                    <button id="luckyWheelBtn" class="btn btn-primary">随机滚动点名</button>
+                    <button id="randomRollBtn" class="btn btn-primary">盲盒点名</button>
+                    <button id="groupDrawBtn" class="btn btn-primary">分组抽签</button>
+                </div>
+
+                <!-- 随机滚动点名 -->
+                <div id="luckyWheel" class="calling-module hidden">
+                    <div class="wheel-container">
+                        <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                    </div>
+                    <div class="wheel-controls">
+                        <button id="startWheelBtn" class="btn btn-success">开始</button>
+                        <button id="stopWheelBtn" class="btn btn-danger">停止</button>
+                    </div>
+                </div>
+
+                <!-- 盲盒点名 -->
+                <div id="blindBox" class="calling-module hidden">
+                    <div class="blind-box-container">
+                        <div class="blind-box" id="box1">🎁</div>
+                        <div class="blind-box" id="box2">🎁</div>
+                        <div class="blind-box" id="box3">🎁</div>
+                    </div>
+                    <div id="blindBoxResult" class="result hidden"></div>
+                </div>
+
+                <!-- 随机滚动点名 -->
+                <div id="randomRoll" class="calling-module hidden">
+                    <div class="roll-display">
+                        <h3 id="rollingName">准备开始...</h3>
+                    </div>
+                    <div class="roll-controls">
+                        <button id="startRollBtn" class="btn btn-success">开始</button>
+                        <button id="stopRollBtn" class="btn btn-danger">停止</button>
+                        <div class="speed-control">
+                            <label for="rollSpeed">滚动速度:</label>
+                            <input type="range" id="rollSpeed" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分组抽签 -->
+                <div id="groupDraw" class="calling-module hidden">
+                    <div class="group-controls">
+                        <button id="createGroupsBtn" class="btn btn-primary">创建分组</button>
+                        <button id="drawGroupBtn" class="btn btn-success">抽取分组</button>
+                    </div>
+                    <div id="groupList" class="group-list"></div>
+                </div>
+
+                <!-- 点名记录 -->
+                <div class="calling-record">
+                    <h3>📋 点名记录</h3>
+                    <div class="record-controls">
+                        <button id="clearRecordBtn" class="btn btn-danger">清除记录</button>
+                    </div>
+                    <div id="recordList" class="record-list"></div>
+                </div>
+            </section>
+
+            <!-- 课堂之星 -->
+            <section class="class-star">
+                <h2>🌟 课堂之星</h2>
+                <div id="starList" class="star-list"></div>
+            </section>
+        </div>
+
+        <!-- 学生端 -->
+        <div id="student" class="tab-content">
+            <section class="student-sign">
+                <h2>📱 学生签到</h2>
+                <div class="sign-options">
+                    <div class="qr-code">
+                        <h3>扫码签到</h3>
+                        <div id="qrcode"></div>
+                    </div>
+                    <div class="code-input">
+                        <h3>输入签到码</h3>
+                        <input type="text" id="signCode" placeholder="请输入6位签到码">
+                        <button id="signBtn" class="btn btn-primary">签到</button>
+                    </div>
+                </div>
+                <div id="signResult" class="sign-result hidden"></div>
+            </section>
+
+            <section class="student-profile">
+                <h2>🏆 个人信息</h2>
+                <div class="profile-info">
+                    <div class="attendance-count">
+                        <span class="stat-label">累计签到次数:</span>
+                        <span id="attendanceCount">0</span>
+                    </div>
+                    <div class="medal">
+                        <span class="stat-label">获得勋章:</span>
+                        <span id="medalName">暂无</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
